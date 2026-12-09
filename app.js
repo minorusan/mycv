@@ -448,63 +448,114 @@ document.querySelector('#toolbar-links').innerHTML = PROFILE.links
 
 /* ---------- printable CV ---------- */
 
-function renderResume() {
+/* One renderer, two CVs. A variant picks headline, summary, section order, bullet order and skills;
+   the facts themselves come from RESUME and are the same in both. */
+function renderResume(variantId) {
   const r = RESUME;
+  const v = RESUME_VARIANTS[variantId];
+  if (!v) throw new Error('unknown CV variant: ' + variantId);
   const ul = (items) => `<ul>${items.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>`;
+  const bulletsOf = (j) => (variantId === 'agentic' && j.agenticOrder ? j.agenticOrder.map((i) => j.bullets[i]) : j.bullets);
   const job = (j) => `<article class="cv-job">
       <h3>${esc(j.title)}</h3>
       <p class="cv-meta">${esc(j.company)}${j.location ? ' \u00b7 ' + esc(j.location) : ''} \u00b7 ${esc(j.period)}</p>
-      ${ul(j.bullets)}
+      ${ul(bulletsOf(j))}
       ${j.stack ? `<p class="cv-stack">Technologies: ${esc(j.stack.join(', '))}</p>` : ''}
     </article>`;
+  const project = (p) => `<article class="cv-job">
+      <h3>${esc(p.name)}</h3>
+      <p class="cv-meta">${esc(p.meta)}</p>
+      ${ul(p.bullets)}
+    </article>`;
+
+  const blocks = {
+    summary: () => `<h2>Summary</h2>${v.summary.map((t) => `<p>${esc(t)}</p>`).join('')}`,
+    experience: () => `<h2>Experience</h2>
+      ${r.experience.map(job).join('')}
+      ${r.earlier
+        .map(
+          (j) => `<article class="cv-job cv-brief">
+            <h3>${esc(j.title)}</h3>
+            <p class="cv-meta">${esc(j.company)} \u00b7 ${esc(j.period)}</p>
+            <ul><li>${esc(j.line)}</li></ul>
+          </article>`
+        )
+        .join('')}`,
+    /* the agentic CV: the AI work in full, ahead of employment */
+    'ai-full': () => `<h2>Agentic AI — Selected Systems</h2>
+      <p class="cv-meta">${esc(r.ai.period)} \u00b7 independent, self-hosted</p>
+      <p>${esc(r.ai.intro)}</p>
+      ${r.ai.projects.map(project).join('')}
+      <article class="cv-job"><h3>Also built</h3>${ul(r.ai.other)}</article>`,
+    /* the Unity CV: the same projects, one line each, after employment */
+    'ai-brief': () => `<h2>${esc(r.ai.title)}</h2>
+      <p class="cv-meta">${esc(r.ai.period)}</p>
+      <p>${esc(r.ai.intro)}</p>
+      ${ul([...r.ai.projects.map((p) => p.short), ...r.ai.other])}`,
+    skills: () => `<h2>Skills</h2>${v.skills.map((g) => `<p class="cv-skills"><strong>${esc(g.group)}:</strong> ${esc(g.items.join(', '))}</p>`).join('')}`,
+    education: () => `<h2>Education</h2>
+      <p>${esc(r.education.teaching)}</p>
+      ${ul(r.education.courses)}
+      <p>${esc(r.education.note)}</p>`,
+    languages: () => `<h2>Languages</h2><p>${esc(r.languages.join(' \u00b7 '))}</p>`,
+  };
 
   document.querySelector('#resume').innerHTML = `
     <h1>${esc(r.name)}</h1>
-    <p class="cv-title">${esc(r.title)}</p>
+    <p class="cv-title">${esc(v.title)}</p>
     <p class="cv-site"><strong>${esc(r.siteNote)} ${esc(r.site)}</strong></p>
     <p class="cv-contact">${esc(r.location)} \u00b7 ${esc(r.phone)} \u00b7 ${esc(r.email)} \u00b7 ${r.links
     .map((l) => esc(l.url))
     .join(' \u00b7 ')}</p>
-
-    <h2>Summary</h2>
-    ${r.summary.map((t) => `<p>${esc(t)}</p>`).join('')}
-
-    <h2>Experience</h2>
-    ${r.experience.map(job).join('')}
-    ${r.earlier
-      .map(
-        (j) => `<article class="cv-job cv-brief">
-          <h3>${esc(j.title)}</h3>
-          <p class="cv-meta">${esc(j.company)} \u00b7 ${esc(j.period)}</p>
-          <ul><li>${esc(j.line)}</li></ul>
-        </article>`
-      )
-      .join('')}
-
-    <h2>${esc(r.rnd.title)}</h2>
-    <p class="cv-meta">${esc(r.rnd.period)}</p>
-    <p>${esc(r.rnd.intro)}</p>
-    ${ul(r.rnd.bullets)}
-
-    <h2>Skills</h2>
-    ${r.skills.map((g) => `<p class="cv-skills"><strong>${esc(g.group)}:</strong> ${esc(g.items.join(', '))}</p>`).join('')}
-
-    <h2>Education</h2>
-    <p>${esc(r.education.teaching)}</p>
-    ${ul(r.education.courses)}
-    <p>${esc(r.education.note)}</p>
-
-    <h2>Languages</h2>
-    <p>${esc(r.languages.join(' \u00b7 '))}</p>`;
+    ${v.sections.map((id) => blocks[id]()).join('')}`;
 }
 
-function exportPdf() {
+/* The print dialog names the file after document.title, so each variant gets its own file name. */
+function exportPdf(variantId) {
+  closePdfMenu();
   closeIntro(false);
-  renderResume();
+  renderResume(variantId);
+  const title = document.title;
+  document.title = RESUME_VARIANTS[variantId].file;
+  addEventListener('afterprint', () => (document.title = title), { once: true });
   window.print();
 }
 
-renderResume();
+/* ---------- PDF variant menu ---------- */
+
+const pdfMenu = () => document.querySelector('.pdf-menu');
+
+function closePdfMenu() {
+  pdfMenu().classList.remove('is-open');
+  pdfMenu().querySelector('.pdf-btn').setAttribute('aria-expanded', 'false');
+}
+
+(function wirePdfMenu() {
+  const menu = pdfMenu();
+  const btn = menu.querySelector('.pdf-btn');
+  menu.querySelector('.pdf-list').innerHTML = Object.entries(RESUME_VARIANTS)
+    .map(([id, v]) => `<button type="button" role="menuitem" data-variant="${esc(id)}">${esc(v.label)}</button>`)
+    .join('');
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = !menu.classList.contains('is-open');
+    menu.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+  });
+  menu.querySelector('.pdf-list').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-variant]');
+    if (item) exportPdf(item.dataset.variant);
+  });
+  document.addEventListener('click', (e) => {
+    if (!menu.contains(e.target)) closePdfMenu();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closePdfMenu();
+  });
+})();
+
+/* Ctrl+P without the menu still prints something sensible: the Unity CV, as before. */
+renderResume('unity');
 
 /* ---------- intro overlay ---------- */
 

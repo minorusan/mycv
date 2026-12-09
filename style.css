@@ -638,6 +638,38 @@ a:hover { text-decoration: underline; }
   cursor: pointer;
 }
 .pdf-btn:hover { color: var(--accent-bright); border-color: var(--accent); }
+.pdf-btn .caret { font-size: 9px; margin-left: 2px; }
+
+.pdf-menu { position: relative; }
+.pdf-list {
+  display: none;
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 300;
+  min-width: 190px;
+  padding: 4px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.5);
+}
+.pdf-menu.is-open .pdf-list { display: block; }
+.pdf-list button {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  font: 500 12px/1.2 var(--mono);
+  text-align: left;
+  color: var(--subtle);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.pdf-list button:hover,
+.pdf-list button:focus-visible { color: var(--accent-bright); background: var(--raised); outline: none; }
+.pdf-list button::before { content: "↓ "; color: var(--accent); }
 
 #resume { display: none; }
 

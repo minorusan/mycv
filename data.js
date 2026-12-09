@@ -45,7 +45,7 @@ const BRANCHES = [
     kind: 'job',
     note: 'agents, local models, hardware',
     role: { title: 'Agentic Systems & Self-Hosted AI', company: 'Personal R&D', place: 'Poltava', period: 'January 2026 — Present' },
-    body: ['Everything here runs on hardware I own and none of it phones home. A companion that remembers, a coding agent that studies a repo overnight, an error dashboard that investigates itself, two thirds of a million books on a Raspberry Pi — and a Linux kernel module written because an external GPU kept dying. Some of it has run daily for months, some is still a specification, and each entry says which. Lately I teach the subject as well as build in it.'],
+    body: ['Everything here runs on hardware I own and none of it phones home. Three systems carry it: ayin, a coding-agent harness built around how small local models fail; zetsu, a self-hosted agent platform that runs ayin, Claude Code and everything else over one shared GPU; and a podcast factory that turns a book posted to Telegram into a published YouTube episode with nobody touching it. Around them sit smaller tools \u2014 an error dashboard that investigates itself, two thirds of a million books on a Raspberry Pi, a Linux kernel module written because an external GPU kept dying. Some of it has run daily for months, some is still a specification, and each entry says which. Lately I teach the subject as well as build in it.'],
   },
 
   {
@@ -470,13 +470,14 @@ const LOG = [
   {
     id: 'ai-zetsu',
     branch: 'ai-rnd',
-    subject: 'feat: zetsu — a self-hosted assistant that remembers',
+    subject: 'feat: zetsu — a self-hosted agent platform that runs the house',
     date: '2026-10',
     body: [
-      'A local, multi-interface personal assistant. One backend daemon owns all the state and a Flutter app, a CLI and a web admin panel connect to it over sockets. Everything runs against a model on my own hardware, so nothing leaves the network and nothing costs per token.',
-      'The hard part is memory: a recent-message window, rolling compression of older turns, and a vector store of durable facts blended by relevance, recency and importance, reinforcing or decaying nightly. Over that sits a working-memory board of what is true right now, which everything that speaks reads first. It decides for itself when a thought is worth saying unprompted, listens on an always-on voice loop, hears the other machines in the house report in — and writes its own new skills by driving ayin.',
+      'A GPT-like assistant that lives entirely on my own hardware. One backend daemon owns all the state; a Flutter app, a CLI, a web admin panel and small beacons on every machine in the house talk to it over one typed Socket.IO contract of about two hundred events. Around 181,000 lines of TypeScript and Dart, 66 tools, and 46 scheduled agents ("habits") that do their work while nobody is looking.',
+      'It is less a chatbot than a control plane. It runs my coding agent, ayin, headless — then checks the result itself with a fresh-model diff review, a protocol-contract check, the real compiler and a deploy validation, because a coding agent’s own "done" turned out not to be worth trusting. It turns feedback left in the app into work items and launches Claude Code on them on a schedule. It drives a podcast pipeline from a Telegram post to YouTube. It reads Telegram, keeps a passive knowledge base of the people in it, and writes my book: one researched section a night, drafted from my own sketches, never touching text I have already approved.',
+      'Memory is a vector store of atomic facts, each carrying its provenance so the model can say where a recollection came from, retrieved by relevance, recency, reinforcement and diversity, with a forgetting curve behind it. A separate book RAG holds 12,498 question-and-answer pairs over 2,008 pages, and 93% of them are checked word-for-word against the page they came from. Anything long-running commits its state before every tool call, so a power cut costs at most one step — proven with kill -9, which also caught a data-loss bug nobody had seen.',
     ],
-    stack: ['TypeScript', 'Ollama', 'Socket.IO', 'Flutter', 'RAG / sqlite-vec', 'Whisper', 'VAD'],
+    stack: ['TypeScript', 'Ollama', 'Socket.IO', 'Flutter', 'RAG / sqlite-vec', 'Multi-agent orchestration', 'Telegram MTProto'],
     media: [
       { type: 'image', src: 'assets/ai/Screenshot_2026-10-11_at_16.22.59.webp', caption: 'One instruction, four tools, thirty-six seconds \u2014 and the preset that loaded the model' },
       { type: 'image', src: 'assets/ai/Screenshot_2026-10-11_at_16.23.07.webp', caption: 'Everything it keeps, on one board' },
@@ -497,6 +498,79 @@ const LOG = [
       { type: 'image', src: 'assets/ai/Screenshot_2026-10-11_at_16.30.51.webp', caption: 'Picking a coding task back up, on a model running at home' },
       { type: 'image', src: 'assets/ai/ayin-jira.webp', caption: 'Reading the ticket, then going looking for it in the code \u2014 ticket details blurred' },
     ],
+  },
+  {
+    id: 'ai-ayin-control',
+    branch: 'ai-rnd',
+    subject: 'feat: ayin \u2014 controls, not pleading with the prompt',
+    date: '2026-10',
+    body: [
+      'A 27-billion-parameter model on one consumer GPU loops, drifts off the task, and announces work it never did. Asking it nicely in the prompt does not fix any of that, so ayin enforces instead of asks.',
+      'The only way out of a turn is a finish() call guarded by gates: a skeptic that has to observe proof rather than ask "are you done?", a re-read against the repository\u2019s own rules, and a one-shot diff checklist. A windowed detector catches repeated calls, refusal streaks and A-B-A-B alternation from what the agent does, not what it says, and restarts are bounded after one runaway burned four hours. Cheap lexical detectors catch "claimed an edit that is not there" and "found the bug, did nothing". Every gate gets the user\u2019s request verbatim, never a paraphrase, after a paraphrase once passed QA on the wrong task. Editing a file it has not read is refused by the tool, and every write is read back.',
+    ],
+    stack: ['TypeScript', 'Guardrails', 'Verification gates', 'Loop detection'],
+    media: [],
+  },
+  {
+    id: 'ai-ayin-trace',
+    branch: 'ai-rnd',
+    subject: 'feat: ayin \u2014 every turn traced, even the ones that crashed',
+    date: '2026-11',
+    body: [
+      'Every session is recorded as a tree of spans \u2014 session, turn, round, each model and tool call \u2014 with token, latency and guard counters on every node and flags for anything an evaluator should look at. It is written as append-only JSONL flushed four times a second, so a killed process still shows exactly where it died. Traces open as an offline HTML page or export to Langfuse through an OpenTelemetry exporter I wrote by hand, spooled to disk before sending.',
+      'Laying the prompt out so the model server can reuse its cache took a round at 50\u201390k tokens of context from about 75 seconds to about 10. ayin is now around 87,000 lines of TypeScript, 46 tools and more than four hundred versions.',
+    ],
+    stack: ['TypeScript', 'OpenTelemetry', 'Langfuse', 'KV-cache reuse', 'Observability'],
+    media: [],
+  },
+  {
+    id: 'ai-ayin-evals',
+    branch: 'ai-rnd',
+    subject: 'test: benchmarks as a defect detector, not a leaderboard',
+    date: '2026-09',
+    body: [
+      'ayin-evals runs the agent against Terminal-Bench and SWE-bench Verified tasks, each attempt in its own container, with the hidden tests copied in only after the agent has stopped. Every result carries a key \u2014 agent commit, model weights, quantisation, context size, grader version \u2014 and two runs that differ in more than one of them are marked confounded instead of compared. Reference solutions are replayed first to prove the graders work, which caught two upstream tasks that were already broken. An LLM judge sorts each failure into model, harness, environment or budget, and the whole run resumes itself after a reboot.',
+      'Its real job is finding bugs in the harness. A "twenty-minute" generation limit turned out to be five, because Node\u2019s HTTP client quietly drops responses without headers at 300 seconds; one exercise went from 0 of 31 tests to 31 of 31 once that and a blind spot in the agent were fixed. The same habit found the context ceiling for each model on a 24 GB card, and a silent expert offload in llama.cpp that made prompt processing three times slower.',
+    ],
+    stack: ['Docker', 'Terminal-Bench', 'SWE-bench', 'LLM-as-judge', 'Reproducibility'],
+    media: [],
+  },
+  {
+    id: 'ai-gpu-door',
+    branch: 'ai-rnd',
+    subject: 'feat: one door to one GPU, for everything that thinks',
+    date: '2026-11',
+    body: [
+      'Chat, voice, a coding agent, embeddings, TTS and an overnight video pipeline all want the same RTX 3090. Every one of them goes through a single queue: priorities that age so background work cannot starve forever (a chat reply once waited four and a half minutes behind 119 embedding calls), authorities that mean priority and attribution rather than a lock, and named presets that alone decide which model sits in VRAM. The model server listens only on loopback, and an import-graph check in the build makes reaching it any other way a compile error.',
+      'Freed memory is verified, not assumed: a speech sidecar once claimed it had unloaded while holding 4.6 GB for fifteen hours, pushing the main model partly onto the CPU and making it seven times slower.',
+    ],
+    stack: ['TypeScript', 'Scheduling', 'VRAM management', 'Ollama', 'llama.cpp'],
+    media: [],
+  },
+  {
+    id: 'ai-voice',
+    branch: 'ai-rnd',
+    subject: 'feat: a voice it learned, three seconds to first word',
+    date: '2026-10',
+    body: [
+      'An always-on, fully local voice loop: Silero VAD, streaming speech recognition, and a Russian voice I trained myself on a 685-clip, 1.3-hour dataset and then ported to pure TypeScript, running at five times real time on a CPU. Time to the first spoken word went from 22.7 seconds to about 3.4 by taking the language model out of the hot path, streaming the reply sentence by sentence into speech, and recording fillers and 128 tool announcements ahead of time. Saying the stop word cancels playback, the generation and any running tool at once.',
+      'The hardest bug was the quietest: the VAD never fired because the model silently needs 64 samples of context before every frame \u2014 without them it runs fine and returns noise.',
+    ],
+    stack: ['Silero VAD', 'sherpa-onnx', 'Whisper', 'VITS', 'ONNX', 'TypeScript'],
+    media: [],
+  },
+  {
+    id: 'ai-podcast',
+    branch: 'ai-rnd',
+    subject: 'feat: from a book on Telegram to YouTube, with nobody touching it',
+    date: '2026-08',
+    body: [
+      'Post a book to a Telegram channel and walk away. The pipeline picks it up, checks the PDF has real text before it costs a night of GPU, and by morning it is a grounded two-voice podcast with generated music, a full video, chapters and Shorts, uploaded to YouTube on a drip schedule. No step needs a person.',
+      'The renders spread across Linux, Windows and macOS machines with job IDs derived from content, persistent queues on every worker, and reassignment when a worker goes quiet. A write-ahead ledger means a power cut in the middle of a multi-hour job costs one ffmpeg step, not the night. Publishing catches up after a reboot without bursting, sorts failures into channel limit, API quota and bad clip \u2014 replacing one regex that had silently cost three days of uploads \u2014 and checks the live channel before every upload so nothing is ever posted twice.',
+      'Generated text is cleaned by an antislop engine: find the tell deterministically, have the model rewrite only that line, and keep the rewrite only if a deterministic re-count says it got better. Measured, a ban in the prompt took a stock phrase from 10.6 to 7.3 per thousand words; the gated sweep took it to zero. A cost-ordered QA stack audited 912 chunks, regenerated 74 and blocked one corrupted episode before it was ever voiced.',
+    ],
+    stack: ['TypeScript', 'ffmpeg', 'ComfyUI', 'TTS', 'YouTube Data API', 'Distributed rendering'],
+    media: [],
   },
   {
     id: 'ai-lectures',
@@ -595,15 +669,6 @@ const LOG = [
     date: '2026-01',
     body: ['An RTX 5060 Ti over Thunderbolt 3 on a NUC kept dying and taking the machine down with it. Traced the failures and built recovery that needs no restart: a small Linux kernel module in C, a PCIe bus reset, link-speed capping, AER cleanup and NVIDIA driver changes, with load-test results written up.'],
     stack: ['C', 'Linux kernel module', 'PCIe/AER', 'Thunderbolt'],
-    media: [],
-  },
-  {
-    id: 'ai-egregor',
-    branch: 'ai-rnd',
-    subject: 'feat: a distributed companion, ten services deep',
-    date: '2026-01',
-    body: ['A TypeScript system of ten microservices laid out on the Tree of Life: voice in, a local model, plugin execution, speech out. Carries a Flutter panel, review of git commits, Jira monitoring, and a work journal that writes its own end-of-day summaries. Used daily.'],
-    stack: ['TypeScript', 'Microservices', 'STT/TTS', 'Flutter'],
     media: [],
   },
 

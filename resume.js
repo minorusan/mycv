@@ -3,7 +3,6 @@
 
 const RESUME = {
   name: 'Klim Shchukin',
-  title: 'Senior Platform Engineer — Games & Agentic AI',
   site: 'https://minorusan.github.io/mycv/',
   siteNote: 'Full interactive CV, with video and screenshots of the work:',
   location: 'Poltava, Ukraine',
@@ -12,11 +11,6 @@ const RESUME = {
   links: [
     { label: 'LinkedIn', url: 'https://ua.linkedin.com/in/niceguyklim' },
     { label: 'Telegram', url: 'https://t.me/niceguyklim_dev' },
-  ],
-
-  summary: [
-    'Senior engineer, twelve years shipping mobile games and applications, most of it in Unity and C#. I build the layer under the product — game-mode platforms, reward pipelines, build and deploy infrastructure, native bridges, diagnostic tooling — and I own upgrades and migrations other people would rather not touch.',
-    'Also a Flutter developer who designed, built, shipped and sold a subscription app on both stores alone, and, since 2026, a daily practitioner of agentic AI: local models, retrieval, fine-tuning and coding agents, published and in use rather than demonstrated. I teach the subject as well.',
   ],
 
   experience: [
@@ -34,6 +28,8 @@ const RESUME = {
         'Built the web build and deploy pipeline from nothing: runners, licences and secrets, artifact hashing, backup retention, staging and production routing.',
       ],
       stack: ['C#', 'Unity', 'Zenject', 'Addressables', 'UniTask', 'NUnit', 'Python', 'GitHub Actions', 'WebGL'],
+      /* agentic CV: platform-as-data, the replay oracle and CI lead; same bullets, different order */
+      agenticOrder: [0, 2, 1, 5, 3, 4],
     },
     {
       company: 'Mantica',
@@ -44,12 +40,15 @@ const RESUME = {
         'Designed, built, shipped and sold a Flutter subscription app on the App Store and Google Play alone — client, content, billing, landing page and marketing.',
         'Wrote a deterministic astronomical engine with no model in it: twelve unequal day hours against twelve night ones, byte-identical for the same place and date. Later ported into a separate system and held in agreement with it.',
         'Shipped subscriptions on StoreKit and Play Billing, with entitlement checks that survive a reinstall.',
+        'Built LLM interpretations grounded in each reader’s own history — earlier draws, notes and logged moods — instead of one generic paragraph per card.',
         'Localised the interface, the card meanings and the reference content into nine languages.',
         'Built a two-hundred-entry structured reference cross-referenced against the clock, and a free-form canvas for building and revisiting custom layouts.',
         'Automated marketing production: a pipeline rendering promo reels scored with locally generated music.',
         'Registered the business and took a D-U-N-S number, wrote the listings, privacy policy and data-safety declarations, and passed both store reviews.',
       ],
-      stack: ['Flutter', 'Dart', 'Firebase', 'Cloud Firestore', 'StoreKit', 'Play Billing', 'ffmpeg'],
+      stack: ['Flutter', 'Dart', 'Firebase', 'Cloud Firestore', 'StoreKit', 'Play Billing', 'LLM prompting', 'ComfyUI', 'ffmpeg'],
+      /* agentic CV: the LLM readings and the generative marketing pipeline lead */
+      agenticOrder: [0, 3, 6, 1, 2, 4, 5, 7],
     },
     {
       company: 'Self-Employed (contract)',
@@ -151,14 +150,57 @@ const RESUME = {
     },
   ],
 
-  rnd: {
+  /* The agentic AI work. The agentic CV leads with all of it; the Unity CV keeps it as one section, one line each. */
+  ai: {
     title: 'Independent R&D — Agentic Systems & Self-Hosted AI',
     period: 'January 2026 - Present',
     intro:
       'Everything here runs on hardware I own, against models I host. Some of it has run daily for months; some is still a specification, and each line says which.',
-    bullets: [
-      'Ayin — a model-agnostic terminal coding agent, published and MIT licensed, and the tool I build everything else with. It studies a codebase unsupervised overnight, choosing its own questions and storing only answers whose citations verify against the bytes on disk.',
-      'Zetsu — a self-hosted assistant: one backend daemon owning all state, with Flutter, CLI and web clients. Layered memory — recent window, rolling compression, and a vector store blended by relevance, recency and importance.',
+    projects: [
+      {
+        name: 'Ayin — coding-agent harness for local LLMs',
+        meta: 'TypeScript · open source, MIT · ~87k lines · 46 tools',
+        short:
+          'Ayin — a published, MIT-licensed coding-agent harness built around the failure modes of small local models: crash-safe tracing, enforced exit gates, stuck-loop detection, and an overnight corpus that stores only answers whose citations verify against the bytes on disk; measured with its own Terminal-Bench / SWE-bench harness.',
+        bullets: [
+          'Built a terminal and headless coding agent for open-weights models I host myself (a 27B model on one 24 GB GPU), designed around how small models fail: looping, drifting off the task, and claiming work they never did.',
+          'Replaced prompt instructions with enforced controls: one finish() exit behind skeptic, repository-rules and diff gates; a windowed stuck-loop detector keyed on actions with bounded restarts; lexical claim-versus-action detectors; the user’s verbatim request passed to every gate; read-before-edit and read-back-after-write enforced by the tools.',
+          'Designed crash-safe execution tracing: a span tree per session, turn, round and model or tool call, append-only JSONL flushed every 250 ms, per-span eval flags, an offline HTML viewer and a hand-written OpenTelemetry exporter for Langfuse.',
+          'Built "indulge": overnight, the agent chooses its own questions about a codebase and stores only answers whose citations verify against path, line range and blob SHA; changed code is labelled stale; the run survives kill -9 with zero duplicates.',
+          'Built ayin-evals: Docker-isolated Terminal-Bench and SWE-bench Verified tasks, a reproducibility key (agent commit, weights, quantisation, context, grader), oracle-validated graders, an LLM judge classifying failures as model, harness, environment or budget, and automatic resume after a reboot.',
+          'Used benchmarks to find harness defects rather than chase a score: a silent 300 s HTTP ceiling behind a "20-minute" limit took one exercise from 0/31 to 31/31 once fixed; a cache-stable prompt layout cut round time at 50–90k tokens from ~75 s to ~10 s.',
+        ],
+      },
+      {
+        name: 'Zetsu — self-hosted agent platform',
+        meta: 'TypeScript · Dart/Flutter · Socket.IO · SQLite + sqlite-vec · Ollama · ~181k lines',
+        short:
+          'Zetsu — a self-hosted GPT-like platform (~181k lines, 66 tools, 46 scheduled agents) that orchestrates other agents over one shared GPU: it runs ayin and verifies its output, dispatches Claude Code, drives the podcast pipeline, reads Telegram and writes my book; layered memory and RAG, and a local voice loop with a custom-trained voice.',
+        bullets: [
+          'Architected a GPT-like assistant that runs entirely at home: one daemon plus Flutter app, CLI, web admin and device beacons on a typed Socket.IO contract (~200 events); 66 tools and 46 scheduled autonomous agents; 960 commits in six months.',
+          'Built an agent-of-agents layer: dispatches the ayin coding agent headless and verifies its work independently (fresh-model diff review, protocol-contract check, compiler, deploy validation); launches Claude Code on in-app feedback on a schedule; drives the podcast pipeline end to end.',
+          'Designed one-door GPU arbitration for many consumers on one RTX 3090: priority queue with aging (a chat reply once waited 4 min 27 s behind 119 embedding calls), authorities as priority rather than locks, presets as the only thing deciding VRAM residency, and an import-graph build check that makes bypassing it a compile error.',
+          'Made autonomy crash-safe: plan execution commits before every tool call so a power cut leaves at most one ambiguous step — validated with kill -9, which also caught a cascade-delete data-loss bug.',
+          'Built memory and RAG: provenance-tagged facts with a forgetting curve and MMR retrieval; a book RAG of 12,498 Q/A pairs over 2,008 pages, 93% verified word for word against the source; a fine-tuned 270M query router (81% exact on 736 held-out queries); Telegram ingestion over MTProto into a nightly people knowledge base.',
+          'Built a nightly book-writing agent that drafts one researched section from my own sketches, never overwrites approved text, and gates its prose through a detect / minimal-rewrite / accept-if-better loop.',
+          'Built a fully local voice loop: Silero VAD, streaming STT, and a Russian VITS voice I trained on 685 clips and ported to pure TypeScript (~5x real time on CPU); first-audio latency cut from 22.7 s to ~3.4 s by taking the LLM out of the hot path.',
+        ],
+      },
+      {
+        name: 'Autonomous podcast factory',
+        meta: 'TypeScript · ffmpeg · ComfyUI · TTS · YouTube Data API',
+        short:
+          'Podcast factory — fully automated from a book posted to a Telegram channel to a finished episode and Shorts on YouTube, rendered across a Linux/Windows/macOS fleet, power-cut-proof, with a measured antislop engine.',
+        bullets: [
+          'Fully automated from a book posted to a Telegram channel to a finished episode, chapters and Shorts on YouTube: ingest and validation, grounded two-voice script, QA, TTS, generated music, render and scheduled upload — nightly, with no human step.',
+          'Spread rendering across Linux, Windows and macOS workers with content-addressed jobs, persistent queues, liveness-aware reassignment and per-worker capability learning; a write-ahead ledger makes multi-hour jobs survive a power cut at the cost of one step.',
+          'Built an antislop engine — deterministic detection, rewrite of only the flagged line, accepted only if a deterministic re-count improves. A prompt ban cut a stock phrase from 10.6 to 7.3 per 1,000 words; the gated sweep took it to 0.',
+          'Built a cost-ordered QA stack (corruption, repetition, degeneration and hallucination checks, render-blocking gate): 912 chunks audited, 74 regenerated, one corrupted episode stopped before voicing.',
+          'Hardened unattended publishing: reboot catch-up without bursts, a three-class failure taxonomy that replaced a regex which had silently cost three days of uploads, live-channel reconciliation so nothing posts twice, resumable chunked uploads.',
+        ],
+      },
+    ],
+    other: [
       'Kahili — a Sentry dashboard where four agents group errors, work out causes against the repository and implement change requests, reporting daily from a Raspberry Pi 5.',
       'Keli — an inference gateway and two-GPU scheduler: model registry, per-model queues, VRAM accounting, loading and unloading of LLM, speech-to-text and text-to-speech. In daily use.',
       'A Linux kernel module in C recovering an external GPU over Thunderbolt without a reboot: PCIe bus reset, link-speed capping, AER cleanup.',
@@ -166,24 +208,6 @@ const RESUME = {
       'Computer vision on a NUC that halts a robot vacuum over MIoT before it spreads what it has found, running as a systemd service.',
     ],
   },
-
-  skills: [
-    { group: 'Languages', items: ['C#', 'Dart', 'TypeScript', 'JavaScript', 'Python', 'Objective-C', 'C', 'Java'] },
-    { group: 'Engines & frameworks', items: ['Unity', 'Unity 6', 'Flutter', 'Node.js', '.NET', 'WPF', 'React'] },
-    {
-      group: 'Unity ecosystem',
-      items: ['Zenject', 'UniRx', 'UniTask', 'Addressables', 'DOTween', 'Spine', 'TextMeshPro', 'Odin Inspector', 'PlayMaker', 'Shader Graph', 'Cg'],
-    },
-    {
-      group: 'Platform & delivery',
-      items: ['CI/CD', 'GitHub Actions', 'WebGL', 'Android', 'Gradle', 'iOS', 'CocoaPods', 'Firebase', 'Azure Blob Storage', 'MongoDB', 'PostgreSQL', 'Docker', 'Remote config', 'Telemetry', 'Deep linking', 'Push notifications'],
-    },
-    {
-      group: 'AI & machine learning',
-      items: ['Local LLMs', 'Ollama', 'RAG', 'Vector stores', 'LoRA fine-tuning', 'Agentic systems', 'OpenAI API', 'Whisper', 'YOLO', 'OpenCV', 'Stable Diffusion'],
-    },
-    { group: 'Practice', items: ['TDD', 'NUnit', 'Software architecture', 'Dependency injection', 'Profiling', 'Code review', 'Mentoring', 'Estimation', 'Hiring', 'Technical interviewing'] },
-  ],
 
   education: {
     teaching: 'Lecturing on AI and agentic development — how the agent loop works, where it breaks, and what separates an agent you can point at real code from one that demos well. 2026 to present.',
@@ -200,4 +224,68 @@ const RESUME = {
   },
 
   languages: ['Ukrainian — native', 'Russian — native', 'English — professional working proficiency'],
+};
+
+/* Two CVs from one set of facts. Both carry every job and every project; a variant only chooses the
+   headline, the order of sections, which bullets lead, and how much room the AI work gets. */
+const RESUME_VARIANTS = {
+  unity: {
+    label: 'Unity Developer',
+    file: 'Klim Shchukin - Unity Developer',
+    title: 'Senior Unity Developer — Platform & Game Systems',
+    summary: [
+      'Senior engineer, twelve years shipping mobile games and applications, most of it in Unity and C#. I build the layer under the product — game-mode platforms, reward pipelines, build and deploy infrastructure, native bridges, diagnostic tooling — and I own upgrades and migrations other people would rather not touch.',
+      'Also a Flutter developer who designed, built, shipped and sold a subscription app on both stores alone, and, since 2026, a daily practitioner of agentic AI: a coding agent and a self-hosted assistant platform I built and use every day. I teach the subject as well.',
+    ],
+    sections: ['summary', 'experience', 'ai-brief', 'skills', 'education', 'languages'],
+    skills: [
+      { group: 'Languages', items: ['C#', 'Dart', 'TypeScript', 'JavaScript', 'Python', 'Objective-C', 'C', 'Java'] },
+      { group: 'Engines & frameworks', items: ['Unity', 'Unity 6', 'Flutter', 'Node.js', '.NET', 'WPF', 'React'] },
+      {
+        group: 'Unity ecosystem',
+        items: ['Zenject', 'UniRx', 'UniTask', 'Addressables', 'DOTween', 'Spine', 'TextMeshPro', 'Odin Inspector', 'PlayMaker', 'Shader Graph', 'Cg'],
+      },
+      {
+        group: 'Platform & delivery',
+        items: ['CI/CD', 'GitHub Actions', 'WebGL', 'Android', 'Gradle', 'iOS', 'CocoaPods', 'Firebase', 'Azure Blob Storage', 'MongoDB', 'PostgreSQL', 'Docker', 'Remote config', 'Telemetry', 'Deep linking', 'Push notifications'],
+      },
+      {
+        group: 'AI & machine learning',
+        items: ['Coding agents', 'Local LLMs', 'Ollama', 'RAG', 'Vector stores', 'LoRA fine-tuning', 'OpenAI API', 'Whisper', 'YOLO', 'OpenCV', 'Stable Diffusion'],
+      },
+      { group: 'Practice', items: ['TDD', 'NUnit', 'Software architecture', 'Dependency injection', 'Profiling', 'Code review', 'Mentoring', 'Estimation', 'Hiring', 'Technical interviewing'] },
+    ],
+  },
+
+  agentic: {
+    label: 'Agentic AI Developer',
+    file: 'Klim Shchukin - Agentic AI Developer',
+    title: 'Agentic AI Engineer — LLM Agents, RAG & Self-Hosted Inference',
+    summary: [
+      'Engineer with twelve years of production software behind me — Unity and C#, Flutter, Node.js — who has spent 2026 building agent systems that run every day on hardware I own: a coding-agent harness engineered around the failure modes of small local models, a self-hosted assistant platform that orchestrates other agents over one shared GPU, and a content pipeline that turns a book posted to Telegram into a published YouTube episode with no human step.',
+      'What I bring from platform work is the habit of building things that fail closed: enforced gates instead of instructions in the prompt, state that resumes itself after a power cut, traces and reproducible evals instead of demos — and saying plainly which numbers were measured and which were not. I teach agentic development as well.',
+    ],
+    sections: ['summary', 'ai-full', 'experience', 'skills', 'education', 'languages'],
+    skills: [
+      {
+        group: 'Agentic systems',
+        items: ['Agent loops & tool calling', 'Multi-agent orchestration', 'Guardrails & verification gates', 'Tracing (OpenTelemetry, Langfuse)', 'Evals (Terminal-Bench, SWE-bench, LLM-as-judge)', 'Prompt design', 'Claude Code', 'Codex CLI'],
+      },
+      {
+        group: 'RAG & memory',
+        items: ['Hybrid retrieval (BM25 + dense, RRF)', 'sqlite-vec', 'Embeddings', 'Citation verification', 'Long-term memory', 'LoRA fine-tuning', 'Small-model routers'],
+      },
+      {
+        group: 'Inference & models',
+        items: ['Ollama', 'llama.cpp', 'Local LLM serving', 'VRAM & context tuning', 'OpenAI API', 'ComfyUI', 'Whisper', 'Silero VAD', 'VITS / ONNX TTS', 'YOLO', 'Stable Diffusion'],
+      },
+      { group: 'Languages', items: ['TypeScript', 'C#', 'Dart', 'JavaScript', 'Python', 'C', 'Objective-C', 'Java'] },
+      {
+        group: 'Platform & delivery',
+        items: ['Node.js', 'Socket.IO', 'Flutter', 'Docker', 'Linux & systemd', 'GitHub Actions', 'SQLite', 'PostgreSQL', 'Firebase', 'Telegram API', 'YouTube Data API', 'ffmpeg'],
+      },
+      { group: 'Games & mobile', items: ['Unity', 'Zenject', 'Addressables', 'UniTask', 'NUnit', 'iOS', 'Android', 'WebGL'] },
+      { group: 'Practice', items: ['Software architecture', 'Crash-safe design', 'TDD', 'Code review', 'Mentoring', 'Teaching', 'Estimation', 'Hiring'] },
+    ],
+  },
 };

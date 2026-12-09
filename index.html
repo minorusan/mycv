@@ -20,7 +20,10 @@
     <span class="head-pill">⑂ <span id="head-branch"></span></span>
     <span class="spacer"></span>
     <nav class="toolbar-links" id="toolbar-links"></nav>
-    <button class="pdf-btn" type="button" onclick="exportPdf()">PDF</button>
+    <div class="pdf-menu">
+      <button class="pdf-btn" type="button" aria-haspopup="menu" aria-expanded="false">PDF <span class="caret">▾</span></button>
+      <div class="pdf-list" role="menu"></div>
+    </div>
   </header>
 
   <aside class="sidebar">
@@ -82,7 +85,7 @@
 <div class="intro" id="intro">
   <div class="intro-panel">
     <p>Hi, my name is Klim. This is my CV.</p>
-    <p>Check my employments history to the left. If you want a compact PDF — please export via button in top right.</p>
+    <p>Check my employments history to the left. If you want a compact PDF — use the button in the top right and pick the version: Unity Developer or Agentic AI Developer.</p>
     <button class="intro-ok" type="button" onclick="closeIntro(true)">OK</button>
   </div>
 </div>
