@@ -11,6 +11,7 @@ const RESUME = {
   links: [
     { label: 'LinkedIn', url: 'https://ua.linkedin.com/in/niceguyklim' },
     { label: 'Telegram', url: 'https://t.me/niceguyklim_dev' },
+    { label: 'Etsy shop', url: 'https://klimandzetsuworkshop.etsy.com/' },
   ],
 
   experience: [
@@ -197,6 +198,19 @@ const RESUME = {
           'Built an antislop engine — deterministic detection, rewrite of only the flagged line, accepted only if a deterministic re-count improves. A prompt ban cut a stock phrase from 10.6 to 7.3 per 1,000 words; the gated sweep took it to 0.',
           'Built a cost-ordered QA stack (corruption, repetition, degeneration and hallucination checks, render-blocking gate): 912 chunks audited, 74 regenerated, one corrupted episode stopped before voicing.',
           'Hardened unattended publishing: reboot catch-up without bursts, a three-class failure taxonomy that replaced a regex which had silently cost three days of uploads, live-channel reconciliation so nothing posts twice, resumable chunked uploads.',
+        ],
+      },
+      {
+        name: 'Agentic Etsy factory — animated stream packs',
+        meta: 'Python · uv · ComfyUI · HiDream-O1 · Wan 2.2 · SAM3 · Etsy API · klimandzetsuworkshop.etsy.com',
+        short:
+          'Etsy pack factory — an agent pipeline that turns one theme reference into a validated, listing-ready pack of animated stream graphics, on under 300k Sonnet-agent tokens; four packs built, human-approved before anything is published. Shop: klimandzetsuworkshop.etsy.com.',
+        bullets: [
+          'Built an agentic pipeline for a digital-goods shop: a theme reference image goes in, a validated ZIP of animated backgrounds, overlays, alerts, emotes, badges and panels comes out, driven by a Sonnet agent on under 300,000 tokens. Four themed packs built, each sold as a full pack plus its parts.',
+          'Found the real bottleneck was the model, not the prompt: SDXL-class models ignored dense prompts for weeks, HiDream-O1 followed a paragraph on the first try. Style is written down and approved before anything else is built.',
+          'Animated in layers instead of whole-frame video: a clean base, Wan 2.2 character clips cut out with SAM3 tracking and composed in code, procedural rain, leaves and glows. Whole-frame video leaked motion where it did not belong.',
+          'Put every pack behind a ~380-file spec (path, size, duration, alpha, byte caps) that must validate before shipping; every listing carries a REPRODUCE.md so it can be rebuilt from that file alone; ~6,800 lines of Python, one CLI per stage, managed with uv.',
+          'Kept a person in the loop by design: base image and animated preview are approved before any bundle, nothing is published unreviewed (Etsy bans bot-made listings and requires AI disclosure). Drafts upload through the official Etsy API, resumably; GPU access goes through the shared queue and long encodes go to the render fleet.',
         ],
       },
     ],
