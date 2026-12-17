@@ -17,6 +17,7 @@ const PROFILE = {
   links: [
     { label: 'LinkedIn', url: 'https://ua.linkedin.com/in/niceguyklim' },
     { label: 'Telegram', url: 'https://t.me/niceguyklim_dev' },
+    { label: 'Etsy shop', url: 'https://klimandzetsuworkshop.etsy.com/' },
   ],
   skills: [
     { name: 'Unity', level: 1.0 },
@@ -45,7 +46,7 @@ const BRANCHES = [
     kind: 'job',
     note: 'agents, local models, hardware',
     role: { title: 'Agentic Systems & Self-Hosted AI', company: 'Personal R&D', place: 'Poltava', period: 'January 2026 — Present' },
-    body: ['Everything here runs on hardware I own and none of it phones home. Three systems carry it: ayin, a coding-agent harness built around how small local models fail; zetsu, a self-hosted agent platform that runs ayin, Claude Code and everything else over one shared GPU; and a podcast factory that turns a book posted to Telegram into a published YouTube episode with nobody touching it. Around them sit smaller tools \u2014 an error dashboard that investigates itself, two thirds of a million books on a Raspberry Pi, a Linux kernel module written because an external GPU kept dying. Some of it has run daily for months, some is still a specification, and each entry says which. Lately I teach the subject as well as build in it.'],
+    body: ['Everything here runs on hardware I own and none of it phones home. Three systems carry it: ayin, a coding-agent harness built around how small local models fail; zetsu, a self-hosted agent platform that runs ayin, Claude Code and everything else over one shared GPU; and a podcast factory that turns a book posted to Telegram into a published YouTube episode with nobody touching it. A fourth, a pipeline that mass-produces animated stream packs for an Etsy shop, is live and linked below. Around them sit smaller tools \u2014 an error dashboard that investigates itself, two thirds of a million books on a Raspberry Pi, a Linux kernel module written because an external GPU kept dying. Some of it has run daily for months, some is still a specification, and each entry says which. Lately I teach the subject as well as build in it.'],
   },
 
   {
@@ -467,6 +468,20 @@ const LOG = [
   },
 
   /* ---------- ai (ongoing — no merge commit) ---------- */
+  {
+    id: 'ai-etsy-pipeline',
+    branch: 'ai-rnd',
+    subject: 'feat: an agentic factory for animated Etsy stream packs',
+    date: '2026-12',
+    body: [
+      'A shop of digital products for streamers \u2014 animated backgrounds, overlays, alerts, emotes, sub badges, panels \u2014 produced by an agent pipeline that runs end to end on under 300,000 tokens of a Sonnet agent. A theme reference image goes in; a validated, listing-ready ZIP comes out. Four full themed packs are built (Autumn Acorns, Cozy Retro Computing, Kawaii Starlight Desk, Witchcraft), each sold as a full pack plus its parts as separate listings.',
+      'The model was the problem, not the prompt: SDXL-class models ignored dense prompts for weeks, while HiDream-O1 follows a plain paragraph on the first try, so stills come from it and the style is written down before anything else is built. Motion is layered \u2014 a clean base, character clips from Wan 2.2 cut out with SAM3 tracking and composed in code, rain, leaves and glows drawn procedurally \u2014 because whole-frame video leaks movement where it does not belong. About 6,800 lines of Python, one CLI per stage, managed with uv.',
+      'Each pack is checked against a spec of roughly 380 files (path, size, duration, alpha, byte caps, and why a streamer needs it) before it can ship, and every listing carries a REPRODUCE.md so it can be rebuilt from that file alone. A person approves the base image and the animated preview before any bundle is made, and nothing is published without them \u2014 Etsy bans bot-made listings and requires AI disclosure, so the human gate is part of the design. Drafts upload through the official Etsy API, resumably; the GPU is reached only through the shared queue and long encodes go to the render fleet.',
+    ],
+    stack: ['Python', 'uv', 'ComfyUI', 'HiDream-O1', 'Wan 2.2', 'SAM3', 'Flux Fill', 'Etsy API', 'Sonnet agents'],
+    refs: [{ label: 'the shop \u2014 klimandzetsuworkshop.etsy.com', url: 'https://klimandzetsuworkshop.etsy.com/' }],
+    media: [],
+  },
   {
     id: 'ai-zetsu',
     branch: 'ai-rnd',
